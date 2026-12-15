@@ -139,13 +139,71 @@
       <div class="card">
         <span class="tag">$7 SINGLE OR $39 VAULT</span>
         <h2>Single Fixes &amp; 40-Tool Vault</h2>
-        <p>Need just one fix ($7) or all 40 guides + 12 tools ($39)? Include your email &amp; tool choice in the PayPal note (or text 587-415-0335) for your serial &amp; ZIP.</p>
+        <p>Need just one fix ($7) or all 40 guides + 12 tools ($39)? Mix &amp; match in the cart below or pay directly via PayPal.</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <a class="btn btn-secondary" href="https://paypal.me/noellabsco/7">PayPal $7 Single</a>
           <a class="btn btn-secondary" href="https://paypal.me/noellabsco/39">PayPal $39 Vault</a>
         </div>
       </div>
     </div>
+
+    <section class="section" id="cart">
+      <h2>Build Your Own Cart (Mix &amp; Match)</h2>
+      <p>Check multiple $7 singles or $19 bundles below. Pick 3+ singles ($21+) and we'll remind you a $19 bundle saves you money.</p>
+      <div class="grid" style="margin-top:18px;">
+        <div class="card">
+          <span class="tag">$7 SINGLES</span>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="7" data-name="Downloads Auto-Sorter ($7)"> Downloads Auto-Sorter ($7)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="7" data-name="Images to One PDF ($7)"> Images to One PDF ($7)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="7" data-name="Receipt Renamer ($7)"> Receipt Renamer ($7)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="7" data-name="Clean Windows + Undo ($7)"> Clean Windows + Undo ($7)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="7" data-name="Backup PC Essentials ($7)"> Backup PC Essentials ($7)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="7" data-name="Browser Panic Close ($7)"> Browser Panic Close ($7)</label>
+        </div>
+        <div class="card">
+          <span class="tag tag-gold">$19 BUNDLES &amp; $39 VAULT</span>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="19" data-name="Windows 6-Tool Starter Pack ($19)"> Windows 6-Tool Starter Pack ($19)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="19" data-name="Trades & Bookkeeper Pack ($19)"> Trades &amp; Bookkeeper Pack ($19)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="19" data-name="PC Speed & Backup Pack ($19)"> PC Speed &amp; Backup Pack ($19)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="19" data-name="Senior & Scam-Shield Pack ($19)"> Senior &amp; Scam-Shield Pack ($19)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="19" data-name="Mac 5-Tool Starter Pack ($19)"> Mac 5-Tool Starter Pack ($19)</label>
+          <label style="display:block;margin:6px 0;cursor:pointer;"><input type="checkbox" class="cart-item" data-price="39" data-name="Complete 40-Tool Vault ($39)"> Complete 40-Tool Vault ($39)</label>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div id="cart-nudge" style="display:none;color:#f59e0b;font-weight:700;margin-bottom:8px;">Tip: 3+ singles is $21+ — a $19 Bundle gives you 5 tools for less!</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div><strong>Total: $<span id="cart-total">0</span></strong> <span id="cart-summary" style="color:#9aa6b8;font-size:0.9rem;">(select items above)</span></div>
+          <a id="cart-pay" class="btn btn-primary" href="https://paypal.me/noellabsco" target="_blank">Checkout via PayPal ($0)</a>
+        </div>
+      </div>
+      <script>
+        (function(){
+          var boxes = document.querySelectorAll('.cart-item');
+          var totalEl = document.getElementById('cart-total');
+          var sumEl = document.getElementById('cart-summary');
+          var payEl = document.getElementById('cart-pay');
+          var nudgeEl = document.getElementById('cart-nudge');
+          function update(){
+            var total = 0, singles = 0, names = [];
+            boxes.forEach(function(b){
+              if(b.checked){
+                var p = parseInt(b.getAttribute('data-price'), 10);
+                total += p;
+                if(p === 7) singles++;
+                names.push(b.getAttribute('data-name'));
+              }
+            });
+            totalEl.textContent = total;
+            sumEl.textContent = names.length ? '(' + names.join(', ') + ' — paste in PayPal note + your email)' : '(select items above)';
+            nudgeEl.style.display = (singles >= 3) ? 'block' : 'none';
+            payEl.textContent = 'Checkout via PayPal ($' + total + ')';
+            payEl.href = total > 0 ? ('https://paypal.me/noellabsco/' + total) : 'https://paypal.me/noellabsco';
+          }
+          boxes.forEach(function(b){ b.addEventListener('change', update); });
+        })();
+      </script>
+    </section>
 
     <section class="section" id="how">
       <h2>How It Works</h2>
