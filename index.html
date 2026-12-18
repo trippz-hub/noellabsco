@@ -205,6 +205,108 @@
       </script>
     </section>
 
+    <section class="section" id="tools">
+      <h2>Free Live Browser Tools (Zero Uploads, Runs on Your Device)</h2>
+      <p style="color:#9aa6b8;margin-bottom:18px;">Try our 1-click relief right in your browser. Your photos and files never leave your computer or phone.</p>
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+        <div class="card">
+          <h3>1. Images to One PDF</h3>
+          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">Combine receipt or ID photos into one clean PDF file in seconds.</p>
+          <input type="file" id="pdfImgs" accept="image/*" multiple style="width:100%;margin-bottom:10px;font-size:0.85rem;" />
+          <div id="pdfStatus" style="font-size:0.82rem;color:#9aa6b8;margin-bottom:10px;">Pick 1 or more JPG/PNG photos.</div>
+          <button class="btn btn-primary" type="button" onclick="buildPdf()">Build &amp; Download PDF</button>
+        </div>
+
+        <div class="card">
+          <h3>2. Receipt Renamer &amp; CSV Tally</h3>
+          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">Turn messy camera names into a clean dated CSV spreadsheet.</p>
+          <input type="text" id="recLabel" placeholder="Category (e.g. Fuel, Tools)" value="Receipt" style="width:100%;padding:8px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;margin-bottom:8px;font-size:0.85rem;" />
+          <input type="file" id="recFiles" multiple style="width:100%;margin-bottom:10px;font-size:0.85rem;" />
+          <div id="recPreview" style="font-size:0.82rem;color:#9aa6b8;margin-bottom:10px;">Select files to preview clean names.</div>
+          <button class="btn btn-primary" type="button" onclick="exportReceiptCsv()">Download Clean CSV</button>
+        </div>
+
+        <div class="card">
+          <h3>3. 1-Click PC Triage</h3>
+          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">What is annoying you right now? Pick one for instant relief:</p>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('wifi')">Wi-Fi says connected but pages won't load</button>
+            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('dl')">Downloads folder is a total junk drawer</button>
+            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('panic')">Frozen screen / scary popup / 50 slow tabs</button>
+            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('slow')">PC is sluggish and storage is mysteriously full</button>
+          </div>
+          <div id="triageOut" style="margin-top:10px;font-size:0.85rem;color:#38bdf8;"></div>
+        </div>
+      </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script>
+      async function buildPdf() {
+        var inp = document.getElementById('pdfImgs');
+        var st = document.getElementById('pdfStatus');
+        if (!inp.files.length) { st.textContent = 'Please select at least 1 image first.'; return; }
+        if (!window.jspdf || !window.jspdf.jsPDF) { st.textContent = 'PDF engine loading, try again in 2 seconds.'; return; }
+        st.textContent = 'Building PDF locally...';
+        var doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
+        for (var i = 0; i < inp.files.length; i++) {
+          if (i > 0) doc.addPage();
+          var dataUrl = await new Promise(function(res) {
+            var r = new FileReader();
+            r.onload = function() { res(r.result); };
+            r.readAsDataURL(inp.files[i]);
+          });
+          var img = await new Promise(function(res) {
+            var im = new Image();
+            im.onload = function() { res(im); };
+            im.src = dataUrl;
+          });
+          var pw = doc.internal.pageSize.getWidth() - 40;
+          var ph = doc.internal.pageSize.getHeight() - 40;
+          var ratio = Math.min(pw / img.width, ph / img.height);
+          doc.addImage(dataUrl, 'JPEG', 20, 20, img.width * ratio, img.height * ratio);
+        }
+        doc.save('NoelLabs_Combined.pdf');
+        st.textContent = 'Done! Downloaded NoelLabs_Combined.pdf (' + inp.files.length + ' pages).';
+      }
+
+      document.getElementById('recFiles').addEventListener('change', function() {
+        var n = this.files.length;
+        var cat = (document.getElementById('recLabel').value || 'Receipt').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        var d = new Date().toISOString().slice(0, 10);
+        document.getElementById('recPreview').textContent = n ? (n + ' files ready -> e.g. ' + d + '_' + cat + '_01') : 'Select files to preview clean names.';
+      });
+
+      function exportReceiptCsv() {
+        var inp = document.getElementById('recFiles');
+        if (!inp.files.length) { document.getElementById('recPreview').textContent = 'Select receipt files first.'; return; }
+        var cat = (document.getElementById('recLabel').value || 'Receipt').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        var d = new Date().toISOString().slice(0, 10);
+        var rows = ['Original Name,Clean Name,Date,Size KB,Category'];
+        for (var i = 0; i < inp.files.length; i++) {
+          var f = inp.files[i];
+          var ext = f.name.indexOf('.') >= 0 ? f.name.slice(f.name.lastIndexOf('.')) : '';
+          var clean = d + '_' + cat + '_' + String(i + 1).padStart(2, '0') + ext;
+          rows.push(['"' + f.name.replace(/"/g, '""') + '"', clean, d, Math.round(f.size / 1024), cat].join(','));
+        }
+        var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = d + '_' + cat + '_Tally.csv';
+        a.click();
+      }
+
+      function showTriage(type) {
+        var map = {
+          wifi: 'Recommended: Free 1-Click Wi-Fi Fix ($0) — flushes stuck DNS and resets your adapter in 1 click. Grab it free: https://noellabsco.gumroad.com/l/dkwbq',
+          dl: 'Recommended: Sort My Downloads ($7) — organizes PDFs, photos, and installers into clean folders in 3 seconds.',
+          panic: 'Recommended: Browser Panic Button ($7) — cleanly shuts down frozen browser clutter and clears junk cache.',
+          slow: 'Recommended: Clean Windows ($7) or PC Speed & Backup Pack ($19) — sweeps hidden temp clutter without touching personal files.'
+        };
+        document.getElementById('triageOut').textContent = map[type] || '';
+      }
+    </script>
+
     <section class="section" id="how">
       <h2>How It Works</h2>
       <p>Built in Edmonton, Alberta for tradespeople, solo offices, and everyday folks tired of bloated subscriptions.</p>
