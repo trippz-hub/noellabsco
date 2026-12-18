@@ -221,6 +221,44 @@
           <a class="btn btn-primary" href="https://noellabsco.gumroad.com/l/dkwbq">Grab Free Sample ($0)</a>
         </div>
 
+        <div class="card" id="share" style="border-color:rgba(245,158,11,0.38);">
+          <span class="tag tag-gold">SHARE &amp; SAVE 10%</span>
+          <h2>Share With a Friend, Unlock 10% Off</h2>
+          <p>Know someone drowning in messy Downloads or PDFs? Enter your email and hit Share below to copy the link and unlock your 10% off code.</p>
+          <form id="shareForm" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <input type="email" id="shareEmail" name="email" required placeholder="Your email (or friend's email)" style="padding:10px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.95rem;" />
+            <button type="submit" class="btn btn-primary" style="border:none;cursor:pointer;text-align:center;">Share Link &amp; Unlock 10% Off</button>
+          </form>
+          <div id="shareUnlocked" style="display:none;margin-top:12px;padding:12px;border-radius:10px;border:1px dashed #22c55e;background:rgba(34,197,94,0.08);">
+            <strong style="color:#22c55e;">Link copied! Your 10% off code:</strong>
+            <div id="shareCodeOut" style="font-family:monospace;font-size:1.15rem;font-weight:800;color:#22c55e;margin-top:4px;"></div>
+          </div>
+          <script>
+            (function(){
+              var f = document.getElementById('shareForm');
+              if (!f) return;
+              f.addEventListener('submit', function(e){
+                e.preventDefault();
+                var em = document.getElementById('shareEmail').value.trim();
+                if (!em) return;
+                var fd = new FormData();
+                fd.append('email', em);
+                fd.append('source', 'noellabsco_share_unlock');
+                fetch('https://hook.trippz.ca/free-lead', { method: 'POST', body: fd, mode: 'no-cors' }).catch(function(){});
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText('https://www.noellabsco.tech/#tools').catch(function(){});
+                }
+                if (navigator.share) {
+                  navigator.share({ title: 'Noel Labs Co — Free 1-Click Tech Tools', url: 'https://www.noellabsco.tech/#tools' }).catch(function(){});
+                }
+                document.getElementById('shareCodeOut').textContent = String.fromCharCode(83,72,65,82,69,49,48);
+                document.getElementById('shareUnlocked').style.display = 'block';
+                f.style.display = 'none';
+              });
+            })();
+          </script>
+        </div>
+
         <div class="card" id="newsletter" style="border-color:rgba(56,189,248,0.38);">
           <span class="tag">FREE NEWSLETTER</span>
           <h2>Join the 1-Click Fixes Newsletter</h2>
@@ -308,8 +346,8 @@
       <div class="card" style="margin-top:16px;">
         <div id="cart-nudge" style="display:none;color:#f59e0b;font-weight:700;margin-bottom:8px;">Tip: 3+ singles is $21+ — a $19 Bundle gives you 5 tools for less!</div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
-          <input type="text" id="promo-code" placeholder="Promo code (e.g. SHARE10)" style="padding:9px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.9rem;min-width:250px;" />
-          <span id="promo-msg" style="font-size:0.85rem;color:#9aa6b8;">10% off for referrals or <a href="/reviews.html" style="color:#38bdf8;">Earn More Discounts →</a></span>
+          <input type="text" id="promo-code" placeholder="Enter promo code" style="padding:9px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.9rem;min-width:250px;" />
+          <span id="promo-msg" style="font-size:0.85rem;color:#9aa6b8;"><a href="#share" style="color:#f59e0b;">Share to unlock 10% off</a> or <a href="/reviews.html" style="color:#38bdf8;">Earn More Discounts →</a></span>
         </div>
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
           <div><strong>Total: $<span id="cart-total">0</span></strong> <span id="cart-summary" style="color:#9aa6b8;font-size:0.9rem;">(select items above)</span></div>
@@ -346,7 +384,7 @@
               promoMsgEl.textContent = 'Code not recognized. Leave a review to unlock 10% off.';
               promoMsgEl.style.color = '#f59e0b';
             } else {
-              promoMsgEl.innerHTML = '10% off for referrals or <a href="/reviews.html" style="color:#38bdf8;">Earn More Discounts →</a>';
+              promoMsgEl.innerHTML = '<a href="#share" style="color:#f59e0b;">Share to unlock 10% off</a> or <a href="/reviews.html" style="color:#38bdf8;">Earn More Discounts →</a>';
               promoMsgEl.style.color = '#9aa6b8';
             }
             totalEl.textContent = finalTotal;
