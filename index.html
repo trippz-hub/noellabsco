@@ -201,8 +201,12 @@
           <form action="https://hook.trippz.ca/free-lead" method="POST" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
             <input type="email" name="email" required placeholder="Enter your email to unlock" style="padding:10px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.95rem;" />
             <input type="text" name="referred_by" placeholder="Referred by a friend? (optional)" style="padding:8px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.85rem;" />
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.78rem;color:#9aa6b8;cursor:pointer;line-height:1.35;">
+              <input type="checkbox" name="newsletter_opt_in" value="yes" required style="margin-top:3px;width:auto;" />
+              <span>I agree to receive helpful tool updates, tips, and promotional information from Noel Labs Co. (unsubscribe anytime).</span>
+            </label>
             <button type="submit" class="btn btn-primary" style="border:none;cursor:pointer;text-align:center;">Unlock Free Download</button>
-            <span style="color:#9aa6b8;font-size:0.75rem;">Includes a static Build Serial (zero tracking). Occasional free tool updates, unsubscribe anytime.</span>
+            <span style="color:#9aa6b8;font-size:0.75rem;">Includes a static Build Serial (zero tracking).</span>
           </form>
         </div>
 
@@ -211,6 +215,21 @@
           <h2>Free 1-Click Wi-Fi Fix</h2>
           <p>Try one universally useful everyday fix for $0 so you can see how clean and safe a local `.bat` tool feels on your own machine before spending a dime.</p>
           <a class="btn btn-primary" href="https://noellabsco.gumroad.com/l/dkwbq">Grab Free Sample ($0)</a>
+        </div>
+
+        <div class="card" id="newsletter" style="border-color:rgba(56,189,248,0.38);">
+          <span class="tag">FREE NEWSLETTER</span>
+          <h2>Join the 1-Click Fixes Newsletter</h2>
+          <p>Get notified whenever we drop new free browser utilities, Windows/Mac shortcuts, and subscriber-only discounts.</p>
+          <form action="https://hook.trippz.ca/free-lead" method="POST" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <input type="hidden" name="source" value="noellabsco_newsletter" />
+            <input type="email" name="email" required placeholder="Enter your email address" style="padding:10px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.95rem;" />
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.78rem;color:#9aa6b8;cursor:pointer;line-height:1.35;">
+              <input type="checkbox" name="newsletter_opt_in" value="yes" required style="margin-top:3px;width:auto;" />
+              <span>I agree to receive information, free tool updates, and promotional information from Noel Labs Co. (unsubscribe anytime).</span>
+            </label>
+            <button type="submit" class="btn btn-primary" style="border:none;cursor:pointer;text-align:center;">Join Newsletter</button>
+          </form>
         </div>
       </div>
     </section>
