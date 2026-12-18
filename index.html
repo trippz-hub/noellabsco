@@ -284,8 +284,8 @@
       <div class="card" style="margin-top:16px;">
         <div id="cart-nudge" style="display:none;color:#f59e0b;font-weight:700;margin-bottom:8px;">Tip: 3+ singles is $21+ — a $19 Bundle gives you 5 tools for less!</div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
-          <input type="text" id="promo-code" placeholder="Promo code (e.g. SHARE10 or FEEDBACK10)" style="padding:9px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.9rem;min-width:250px;" />
-          <span id="promo-msg" style="font-size:0.85rem;color:#9aa6b8;">10% off for referrals or written feedback.</span>
+          <input type="text" id="promo-code" placeholder="Promo code (e.g. SHARE10)" style="padding:9px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.9rem;min-width:250px;" />
+          <span id="promo-msg" style="font-size:0.85rem;color:#9aa6b8;">10% off for referrals or <a href="/reviews.html" style="color:#38bdf8;">leave a review to unlock a code</a>.</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
           <div><strong>Total: $<span id="cart-total">0</span></strong> <span id="cart-summary" style="color:#9aa6b8;font-size:0.9rem;">(select items above)</span></div>
@@ -319,10 +319,10 @@
               promoMsgEl.textContent = 'Applied ' + code + ' (10% off!)';
               promoMsgEl.style.color = '#22c55e';
             } else if (code) {
-              promoMsgEl.textContent = 'Try SHARE10 or FEEDBACK10 for 10% off.';
+              promoMsgEl.textContent = 'Code not recognized. Leave a review to unlock 10% off.';
               promoMsgEl.style.color = '#f59e0b';
             } else {
-              promoMsgEl.textContent = '10% off for referrals or written feedback.';
+              promoMsgEl.innerHTML = '10% off for referrals or <a href="/reviews.html" style="color:#38bdf8;">leave a review to unlock a code</a>.';
               promoMsgEl.style.color = '#9aa6b8';
             }
             totalEl.textContent = finalTotal;

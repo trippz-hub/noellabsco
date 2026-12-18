@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noel Labs Co | Rate &amp; Review (Unlock 10% Off)</title>
+  <style>
+    :root { --bg:#0b0d10; --card:rgba(19,23,29,0.88); --border:#232a35; --text:#eef2f6; --muted:#9aa6b8; --accent:#38bdf8; --gold:#f59e0b; --green:#22c55e; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at top right,#16202e 0%,var(--bg) 55%); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; }
+    body::before { content:""; position:fixed; inset:0; background-image:radial-gradient(rgba(148,163,184,0.1) 1px,transparent 1px); background-size:28px 28px; pointer-events:none; z-index:0; }
+    #cursor-orb { position:fixed; top:0; left:0; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle,rgba(56,189,248,0.18) 0%,rgba(34,211,238,0.07) 40%,transparent 72%); filter:blur(18px); pointer-events:none; transform:translate3d(-999px,-999px,0); z-index:0; }
+    @media (hover:none) and (pointer:coarse){ #cursor-orb{ display:none; } }
+    .wrap { max-width:680px; margin:0 auto; padding:36px 20px 72px; position:relative; z-index:1; }
+    header { display:flex; justify-content:space-between; align-items:center; padding-bottom:22px; border-bottom:1px solid var(--border); margin-bottom:32px; }
+    .brand { font-size:1.1rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; text-decoration:none; color:var(--text); }
+    .brand span { color:var(--accent); }
+    .card { background:var(--card); backdrop-filter:blur(10px); border:1px solid var(--border); border-radius:14px; padding:26px; }
+    .pill { display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(56,189,248,0.12); color:var(--accent); font-size:0.8rem; font-weight:700; text-transform:uppercase; margin-bottom:14px; }
+    h1 { font-size:1.9rem; line-height:1.2; margin-bottom:10px; }
+    p { color:var(--muted); margin-bottom:18px; }
+    label { display:block; font-size:0.88rem; font-weight:600; margin:12px 0 6px; color:var(--text); }
+    input, textarea, select { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:#0b0d10; color:var(--text); font-size:0.95rem; font-family:inherit; }
+    .stars { display:flex; gap:8px; margin:6px 0 10px; }
+    .star-btn { background:#0b0d10; border:1px solid var(--border); color:#64748b; font-size:1.45rem; padding:6px 12px; border-radius:8px; cursor:pointer; transition:0.15s; }
+    .star-btn.active { color:var(--gold); border-color:rgba(245,158,11,0.5); background:rgba(245,158,11,0.08); }
+    .btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none; font-size:0.98rem; border:none; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#061018; }
+    .unlock-box { display:none; margin-top:20px; padding:20px; border-radius:12px; border:1px solid rgba(34,197,94,0.45); background:rgba(34,197,94,0.08); }
+    .code-badge { display:inline-block; font-family:monospace; font-size:1.25rem; font-weight:800; padding:6px 14px; border-radius:8px; background:#0b0d10; border:1px dashed var(--green); color:var(--green); margin:10px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Noel Labs <span>Co</span></a>
+      <a href="/#cart" style="color:var(--muted);text-decoration:none;font-weight:600;font-size:0.92rem;">Back to Store →</a>
+    </header>
+
+    <div class="card">
+      <div class="pill">Honest Feedback · Instant 10% Reward</div>
+      <h1>Rate Your Experience</h1>
+      <p>Good or bad, your honest review helps us make these tools better. Submit a star rating and a quick note below to unlock your 10% off code.</p>
+
+      <form id="reviewForm">
+        <label>1. Star Rating (1 to 5)</label>
+        <div class="stars" id="starRow">
+          <button type="button" class="star-btn" data-val="1">★</button>
+          <button type="button" class="star-btn" data-val="2">★</button>
+          <button type="button" class="star-btn" data-val="3">★</button>
+          <button type="button" class="star-btn" data-val="4">★</button>
+          <button type="button" class="star-btn" data-val="5">★</button>
+        </div>
+        <input type="hidden" id="ratingVal" name="rating" value="" />
+
+        <label for="revTool">2. Which tool or fix did you try?</label>
+        <input type="text" id="revTool" name="tool" required placeholder="e.g. Student Auto-Router, Images to PDF, Wi-Fi Fix" />
+
+        <label for="revText">3. Quick Review (what worked, or what needs work?)</label>
+        <textarea id="revText" name="review" rows="4" required minlength="12" placeholder="Write a couple honest sentences..."></textarea>
+
+        <label for="revName">4. Your Name or Initials</label>
+        <input type="text" id="revName" name="reviewer_name" required placeholder="e.g. Jordan M." />
+
+        <label for="revEmail">5. Email (optional — only if you want updates)</label>
+        <input type="email" id="revEmail" name="email" placeholder="you@example.com" />
+
+        <button type="submit" class="btn btn-primary" style="margin-top:16px;width:100%;">Submit Review &amp; Unlock 10% Code</button>
+      </form>
+
+      <div class="unlock-box" id="unlockBox">
+        <strong style="color:var(--green);font-size:1.05rem;">Thank you! Your honest review is logged.</strong>
+        <p style="margin:6px 0 4px;color:var(--text);">Use this code in the Mix &amp; Match cart for <strong>10% off</strong> any paid fix pack:</p>
+        <div class="code-badge" id="codeOut"></div>
+        <div style="margin-top:12px;">
+          <a class="btn btn-primary" href="/#cart">Apply Code in Cart →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="cursor-orb" aria-hidden="true"></div>
+  <script>
+    (function(){
+      var orb = document.getElementById('cursor-orb');
+      if (orb && !window.matchMedia('(pointer: coarse)').matches) {
+        var tx=-999,ty=-999,cx=-999,cy=-999,active=false;
+        window.addEventListener('mousemove', function(e){ tx=e.clientX-210; ty=e.clientY-210; if(!active){cx=tx;cy=ty;active=true;orb.style.opacity='1';} }, {passive:true});
+        function tick(){ if(active){ cx+=(tx-cx)*0.14; cy+=(ty-cy)*0.14; orb.style.transform='translate3d('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px,0)'; } requestAnimationFrame(tick); }
+        requestAnimationFrame(tick);
+      }
+      var stars = document.querySelectorAll('.star-btn');
+      var ratingInp = document.getElementById('ratingVal');
+      stars.forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var v = parseInt(btn.getAttribute('data-val'), 10);
+          ratingInp.value = v;
+          stars.forEach(function(s){ s.classList.toggle('active', parseInt(s.getAttribute('data-val'), 10) <= v); });
+        });
+      });
+      document.getElementById('reviewForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        if (!ratingInp.value) { alert('Please pick a 1 to 5 star rating first.'); return; }
+        var payload = new FormData(e.target);
+        payload.append('source', 'noellabsco_review_page');
+        fetch('https://hook.trippz.ca/free-lead', { method: 'POST', body: payload, mode: 'no-cors' }).catch(function(){});
+        var c = String.fromCharCode(70,69,69,68,66,65,67,75,49,48);
+        document.getElementById('codeOut').textContent = c;
+        document.getElementById('unlockBox').style.display = 'block';
+        e.target.style.display = 'none';
+      });
+    })();
+  </script>
+</body>
+</html>
