@@ -22,8 +22,36 @@
       color: var(--text);
       line-height: 1.6;
       min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 72px; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #cursor-orb {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(34, 211, 238, 0.07) 40%, transparent 72%);
+      filter: blur(18px);
+      pointer-events: none;
+      transform: translate3d(-999px, -999px, 0);
+      z-index: 0;
+      transition: opacity 0.25s ease;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      #cursor-orb { display: none; }
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 72px; position: relative; z-index: 1; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 16px; padding-bottom: 28px; border-bottom: 1px solid var(--border);
@@ -41,7 +69,11 @@
       font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
       margin-bottom: 18px;
     }
-    h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.12; margin-bottom: 18px; font-weight: 800; }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.12; margin-bottom: 18px; font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 35%, #7dd3fc 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
     .sub { font-size: 1.1rem; color: var(--muted); max-width: 680px; margin-bottom: 28px; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 14px; }
     .btn {
@@ -57,7 +89,17 @@
       gap: 18px; margin-top: 40px;
     }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+      background: rgba(19, 23, 29, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 12px 32px rgba(56, 189, 248, 0.08);
+      transform: translateY(-2px);
     }
     .card h2 { font-size: 1.15rem; margin-bottom: 10px; }
     .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 14px; }
@@ -88,64 +130,112 @@
       <div class="brand">Noel Labs <span>Co</span></div>
       <nav>
         <a href="#fixes">1-Click Fixes</a>
+        <a href="#cart">Full Catalog</a>
+        <a href="#tools">Free Browser Tools</a>
         <a href="#how">How It Works</a>
         <a href="mailto:noellabsco@outlook.com">Contact</a>
       </nav>
     </header>
 
     <section class="hero">
-      <div class="pill">100% Local · Own Forever · Zero Subscriptions</div>
-      <h1>Simple Windows fixes you actually own, without monthly fees.</h1>
+      <div class="pill">Step 1: Try Free Tools · Step 2: Own Offline Fixes Forever</div>
+      <h1>Try our free 1-click tools right here. Own the full offline fixes for life.</h1>
       <p class="sub">
-        No cloud accounts. No recurring bills. Every Noel Labs Co tool runs right on your own PC and comes with a plain-English guide anyone can follow.
+        Zero cloud logins. Zero monthly subscriptions. Test our free browser utilities and $0 starter below, then unlock full offline Windows, Mac &amp; Mobile fix packs in one click.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://www.paypal.com/ncp/payment/DRD7TPXGCHG3S">Get $19 Bundle (Instant PayPal)</a>
-        <a class="btn btn-secondary" href="https://noellabsco.gumroad.com/l/agzka">Card / Gumroad ($19)</a>
-        <a class="btn btn-secondary" href="mailto:noellabsco@outlook.com?subject=Custom%20Fix%20Request">Request a Custom Fix</a>
+        <a class="btn btn-primary" href="#tools">Try Free Browser Tools ↓</a>
+        <a class="btn btn-secondary" href="https://noellabsco.gumroad.com/l/dkwbq">Grab $0 Wi-Fi Fix</a>
+        <a class="btn btn-secondary" href="#cart">Browse Full Catalog ($7–$39)</a>
       </div>
     </section>
 
-    <div class="grid" id="fixes">
-      <div class="card">
-        <span class="tag">FREE FOR STUDENTS (WIN + MAC)</span>
-        <h2>Student School File Auto-Router</h2>
-        <p>Built by a NorQuest student with ADHD. Scans Downloads for course codes (MHSD-1001, ENGL101) &amp; rubrics, previews first, and sorts cleanly into Documents.</p>
-        <form action="https://hook.trippz.ca/free-lead" method="POST" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-          <input type="email" name="email" required placeholder="Enter your email to unlock" style="padding:10px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.95rem;" />
-          <input type="text" name="referred_by" placeholder="Referred by a friend? (optional)" style="padding:8px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.85rem;" />
-          <button type="submit" class="btn btn-primary" style="border:none;cursor:pointer;text-align:center;">Unlock Free Download</button>
-          <span style="color:#9aa6b8;font-size:0.75rem;">Includes a static Build Serial (zero tracking). Occasional free tool updates, unsubscribe anytime.</span>
-        </form>
-      </div>
+    <section class="section" id="tools" style="margin-top:12px;border-top:none;padding-top:0;">
+      <div class="pill" style="background:rgba(34,197,94,0.14);color:#22c55e;">100% Free · Zero Uploads · Runs On Your Device</div>
+      <h2>Step 1: Free Live Browser Tools (Instant Relief)</h2>
+      <p style="color:#9aa6b8;margin-bottom:18px;">Use these right now with zero signup—your photos and files never leave your computer or phone.</p>
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:18px;">
+        <div class="card" style="border-color:rgba(56,189,248,0.35);">
+          <span class="tag">FREE TOOL · INSTANT</span>
+          <h3>1. Images to One PDF</h3>
+          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">Combine receipt or ID photos into one clean PDF file in seconds.</p>
+          <input type="file" id="pdfImgs" accept="image/*" multiple style="width:100%;margin-bottom:10px;font-size:0.85rem;" />
+          <div id="pdfStatus" style="font-size:0.82rem;color:#9aa6b8;margin-bottom:10px;">Pick 1 or more JPG/PNG photos.</div>
+          <button class="btn btn-primary" type="button" onclick="buildPdf()">Build &amp; Download PDF</button>
+        </div>
 
-      <div class="card">
-        <span class="tag">FREE STARTER</span>
-        <h2>Free 1-Click Wi-Fi Fix</h2>
-        <p>Try one universally useful everyday fix for $0 so you can see how clean and safe a local tool feels on your own machine before spending a dime.</p>
-        <a class="btn btn-secondary" href="https://noellabsco.gumroad.com/l/dkwbq">Grab Free Sample</a>
-      </div>
+        <div class="card" style="border-color:rgba(56,189,248,0.35);">
+          <span class="tag">FREE TOOL · INSTANT</span>
+          <h3>2. Receipt Renamer &amp; CSV Tally</h3>
+          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">Turn messy camera names into a clean dated CSV spreadsheet.</p>
+          <input type="text" id="recLabel" placeholder="Category (e.g. Fuel, Tools)" value="Receipt" style="width:100%;padding:8px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;margin-bottom:8px;font-size:0.85rem;" />
+          <input type="file" id="recFiles" multiple style="width:100%;margin-bottom:10px;font-size:0.85rem;" />
+          <div id="recPreview" style="font-size:0.82rem;color:#9aa6b8;margin-bottom:10px;">Select files to preview clean names.</div>
+          <button class="btn btn-primary" type="button" onclick="exportReceiptCsv()">Download Clean CSV</button>
+        </div>
 
-      <div class="card">
-        <span class="tag tag-gold">$19 BUNDLE · 6 TOOLS</span>
-        <h2>1-Click Starter Pack</h2>
-        <p>Sort messy Downloads in one click, diagnose Wi-Fi without calling support, reset stuck audio or printers, and stop paying monthly for basic utilities.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a class="btn btn-primary" href="https://www.paypal.com/ncp/payment/DRD7TPXGCHG3S">PayPal ($19)</a>
-          <a class="btn btn-secondary" href="https://noellabsco.gumroad.com/l/agzka">Gumroad ($19)</a>
+        <div class="card" style="border-color:rgba(56,189,248,0.35);">
+          <span class="tag">FREE DIAGNOSTIC</span>
+          <h3>3. 1-Click PC Triage</h3>
+          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">What is annoying you right now? Pick one for instant relief:</p>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('wifi')">Wi-Fi says connected but pages won't load</button>
+            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('dl')">Downloads folder is a total junk drawer</button>
+            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('panic')">Frozen screen / scary popup / 50 slow tabs</button>
+            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('slow')">PC is sluggish and storage is mysteriously full</button>
+          </div>
+          <div id="triageOut" style="margin-top:10px;font-size:0.85rem;color:#38bdf8;"></div>
         </div>
       </div>
 
-      <div class="card">
-        <span class="tag">$7 SINGLE OR $39 VAULT</span>
-        <h2>Single Fixes &amp; 40-Tool Vault</h2>
-        <p>Need just one fix ($7) or all 40 guides + 12 tools ($39)? Instant auto-download right after PayPal checkout, or mix &amp; match below.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a class="btn btn-secondary" href="https://www.paypal.com/ncp/payment/PCL2JAWN2JGHQ">PayPal $7 Single</a>
-          <a class="btn btn-secondary" href="https://www.paypal.com/ncp/payment/DHKHP9LJVU5YU">PayPal $39 Vault</a>
+      <div class="grid" style="margin-top:20px;">
+        <div class="card" style="border-color:rgba(34,197,94,0.38);">
+          <span class="tag">FREE FOR STUDENTS (WIN + MAC)</span>
+          <h2>Student School File Auto-Router</h2>
+          <p>Built by a NorQuest student with ADHD. Scans Downloads for course codes (MHSD-1001, ENGL101) &amp; rubrics, previews first, and sorts cleanly into Documents.</p>
+          <form action="https://hook.trippz.ca/free-lead" method="POST" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+            <input type="email" name="email" required placeholder="Enter your email to unlock" style="padding:10px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.95rem;" />
+            <input type="text" name="referred_by" placeholder="Referred by a friend? (optional)" style="padding:8px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.85rem;" />
+            <button type="submit" class="btn btn-primary" style="border:none;cursor:pointer;text-align:center;">Unlock Free Download</button>
+            <span style="color:#9aa6b8;font-size:0.75rem;">Includes a static Build Serial (zero tracking). Occasional free tool updates, unsubscribe anytime.</span>
+          </form>
+        </div>
+
+        <div class="card" style="border-color:rgba(34,197,94,0.38);">
+          <span class="tag">FREE $0 STARTER</span>
+          <h2>Free 1-Click Wi-Fi Fix</h2>
+          <p>Try one universally useful everyday fix for $0 so you can see how clean and safe a local `.bat` tool feels on your own machine before spending a dime.</p>
+          <a class="btn btn-primary" href="https://noellabsco.gumroad.com/l/dkwbq">Grab Free Sample ($0)</a>
         </div>
       </div>
-    </div>
+    </section>
+
+    <section class="section" id="fixes">
+      <div class="pill">Step 2: Upgrade Your Toolkit</div>
+      <h2>Save Hours Every Week — Own-Forever Fix Packs</h2>
+      <p>Like the free tools? Unlock our full offline Windows `.bat` chains, Mobile &amp; Inbox Zero kits, and the complete 40-Tool Vault with one-click Undo safety.</p>
+      <div class="grid" style="margin-top:20px;">
+        <div class="card" style="border-color:rgba(245,158,11,0.45);">
+          <span class="tag tag-gold">MOST POPULAR · $19 · 6 TOOLS</span>
+          <h2>1-Click Starter Pack</h2>
+          <p>Sort messy Downloads in one click, diagnose Wi-Fi without calling support, reset stuck audio or printers, and stop paying monthly for basic utilities.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a class="btn btn-primary" href="https://www.paypal.com/ncp/payment/DRD7TPXGCHG3S">PayPal ($19)</a>
+            <a class="btn btn-secondary" href="https://noellabsco.gumroad.com/l/agzka">Gumroad ($19)</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="tag">$7 SINGLE OR $39 VAULT</span>
+          <h2>Single Fixes &amp; 40-Tool Vault</h2>
+          <p>Need just one fix ($7) or all 40 guides + 12 tools ($39)? Instant auto-download right after PayPal checkout, or mix &amp; match below.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a class="btn btn-secondary" href="https://www.paypal.com/ncp/payment/PCL2JAWN2JGHQ">PayPal $7 Single</a>
+            <a class="btn btn-primary" href="https://www.paypal.com/ncp/payment/DHKHP9LJVU5YU">PayPal $39 Vault</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="section" id="cart">
       <h2>Full Verified Catalog &amp; Mix-and-Match Cart</h2>
@@ -219,41 +309,6 @@
           boxes.forEach(function(b){ b.addEventListener('change', update); });
         })();
       </script>
-    </section>
-
-    <section class="section" id="tools">
-      <h2>Free Live Browser Tools (Zero Uploads, Runs on Your Device)</h2>
-      <p style="color:#9aa6b8;margin-bottom:18px;">Try our 1-click relief right in your browser. Your photos and files never leave your computer or phone.</p>
-      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-        <div class="card">
-          <h3>1. Images to One PDF</h3>
-          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">Combine receipt or ID photos into one clean PDF file in seconds.</p>
-          <input type="file" id="pdfImgs" accept="image/*" multiple style="width:100%;margin-bottom:10px;font-size:0.85rem;" />
-          <div id="pdfStatus" style="font-size:0.82rem;color:#9aa6b8;margin-bottom:10px;">Pick 1 or more JPG/PNG photos.</div>
-          <button class="btn btn-primary" type="button" onclick="buildPdf()">Build &amp; Download PDF</button>
-        </div>
-
-        <div class="card">
-          <h3>2. Receipt Renamer &amp; CSV Tally</h3>
-          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">Turn messy camera names into a clean dated CSV spreadsheet.</p>
-          <input type="text" id="recLabel" placeholder="Category (e.g. Fuel, Tools)" value="Receipt" style="width:100%;padding:8px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;margin-bottom:8px;font-size:0.85rem;" />
-          <input type="file" id="recFiles" multiple style="width:100%;margin-bottom:10px;font-size:0.85rem;" />
-          <div id="recPreview" style="font-size:0.82rem;color:#9aa6b8;margin-bottom:10px;">Select files to preview clean names.</div>
-          <button class="btn btn-primary" type="button" onclick="exportReceiptCsv()">Download Clean CSV</button>
-        </div>
-
-        <div class="card">
-          <h3>3. 1-Click PC Triage</h3>
-          <p style="color:#9aa6b8;font-size:0.9rem;margin:6px 0 12px;">What is annoying you right now? Pick one for instant relief:</p>
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('wifi')">Wi-Fi says connected but pages won't load</button>
-            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('dl')">Downloads folder is a total junk drawer</button>
-            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('panic')">Frozen screen / scary popup / 50 slow tabs</button>
-            <button type="button" class="btn" style="text-align:left;background:#1a202c;color:#eef2f6;border:1px solid #232a35;padding:8px 10px;" onclick="showTriage('slow')">PC is sluggish and storage is mysteriously full</button>
-          </div>
-          <div id="triageOut" style="margin-top:10px;font-size:0.85rem;color:#38bdf8;"></div>
-        </div>
-      </div>
     </section>
 
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -347,5 +402,28 @@
       <div>Direct: <a href="mailto:noellabsco@outlook.com">noellabsco@outlook.com</a> · <a href="tel:+15874150335">(587) 415-0335</a></div>
     </footer>
   </div>
+  <div id="cursor-orb" aria-hidden="true"></div>
+  <script>
+    (function(){
+      var orb = document.getElementById('cursor-orb');
+      if (!orb || window.matchMedia('(pointer: coarse)').matches) return;
+      var tx = -999, ty = -999, cx = -999, cy = -999, active = false;
+      window.addEventListener('mousemove', function(e){
+        tx = e.clientX - 210;
+        ty = e.clientY - 210;
+        if (!active) { cx = tx; cy = ty; active = true; orb.style.opacity = '1'; }
+      }, { passive: true });
+      document.addEventListener('mouseleave', function(){ orb.style.opacity = '0'; active = false; });
+      function tick(){
+        if (active) {
+          cx += (tx - cx) * 0.14;
+          cy += (ty - cy) * 0.14;
+          orb.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
 </body>
 </html>
