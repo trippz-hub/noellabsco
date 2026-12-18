@@ -105,7 +105,7 @@
       document.getElementById('reviewForm').addEventListener('submit', function(e){
         e.preventDefault();
         if (!ratingInp.value) { alert('Please pick a 1 to 5 star rating first.'); return; }
-        var payload = new FormData(e.target);
+        var payload = new URLSearchParams(new FormData(e.target));
         payload.append('source', 'noellabsco_review_page');
         fetch('https://hook.trippz.ca/free-lead', { method: 'POST', body: payload, mode: 'no-cors' }).catch(function(){});
         var c = String.fromCharCode(70,69,69,68,66,65,67,75,49,48);

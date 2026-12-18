@@ -241,9 +241,10 @@
                 e.preventDefault();
                 var em = document.getElementById('shareEmail').value.trim();
                 if (!em) return;
-                var fd = new FormData();
+                var fd = new URLSearchParams();
                 fd.append('email', em);
                 fd.append('source', 'noellabsco_share_unlock');
+                fd.append('newsletter_opt_in', 'yes');
                 fetch('https://hook.trippz.ca/free-lead', { method: 'POST', body: fd, mode: 'no-cors' }).catch(function(){});
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                   navigator.clipboard.writeText('https://www.noellabsco.tech/#tools').catch(function(){});
