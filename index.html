@@ -283,6 +283,10 @@
       </div>
       <div class="card" style="margin-top:16px;">
         <div id="cart-nudge" style="display:none;color:#f59e0b;font-weight:700;margin-bottom:8px;">Tip: 3+ singles is $21+ — a $19 Bundle gives you 5 tools for less!</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+          <input type="text" id="promo-code" placeholder="Promo code (e.g. SHARE10 or FEEDBACK10)" style="padding:9px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.9rem;min-width:250px;" />
+          <span id="promo-msg" style="font-size:0.85rem;color:#9aa6b8;">10% off for referrals or written feedback.</span>
+        </div>
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
           <div><strong>Total: $<span id="cart-total">0</span></strong> <span id="cart-summary" style="color:#9aa6b8;font-size:0.9rem;">(select items above)</span></div>
           <a id="cart-pay" class="btn btn-primary" href="https://paypal.me/noellabsco" target="_blank">Checkout via PayPal ($0)</a>
@@ -295,6 +299,9 @@
           var sumEl = document.getElementById('cart-summary');
           var payEl = document.getElementById('cart-pay');
           var nudgeEl = document.getElementById('cart-nudge');
+          var promoEl = document.getElementById('promo-code');
+          var promoMsgEl = document.getElementById('promo-msg');
+          var validCodes = { 'SHARE10': 0.10, 'FEEDBACK10': 0.10 };
           function update(){
             var total = 0, singles = 0, names = [];
             boxes.forEach(function(b){
@@ -305,13 +312,28 @@
                 names.push(b.getAttribute('data-name'));
               }
             });
-            totalEl.textContent = total;
-            sumEl.textContent = names.length ? '(' + names.join(', ') + ' — paste in PayPal note + your email)' : '(select items above)';
+            var code = (promoEl.value || '').trim().toUpperCase();
+            var disc = validCodes[code] || 0;
+            var finalTotal = disc > 0 ? +(total * (1 - disc)).toFixed(2) : total;
+            if (code && disc > 0) {
+              promoMsgEl.textContent = 'Applied ' + code + ' (10% off!)';
+              promoMsgEl.style.color = '#22c55e';
+            } else if (code) {
+              promoMsgEl.textContent = 'Try SHARE10 or FEEDBACK10 for 10% off.';
+              promoMsgEl.style.color = '#f59e0b';
+            } else {
+              promoMsgEl.textContent = '10% off for referrals or written feedback.';
+              promoMsgEl.style.color = '#9aa6b8';
+            }
+            totalEl.textContent = finalTotal;
+            var codeNote = disc > 0 ? (' | Code: ' + code) : '';
+            sumEl.textContent = names.length ? '(' + names.join(', ') + codeNote + ' — paste in PayPal note + your email)' : '(select items above)';
             nudgeEl.style.display = (singles >= 3) ? 'block' : 'none';
-            payEl.textContent = 'Checkout via PayPal ($' + total + ')';
-            payEl.href = total > 0 ? ('https://paypal.me/noellabsco/' + total) : 'https://paypal.me/noellabsco';
+            payEl.textContent = 'Checkout via PayPal ($' + finalTotal + ')';
+            payEl.href = finalTotal > 0 ? ('https://paypal.me/noellabsco/' + finalTotal) : 'https://paypal.me/noellabsco';
           }
           boxes.forEach(function(b){ b.addEventListener('change', update); });
+          promoEl.addEventListener('input', update);
         })();
       </script>
     </section>
