@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noel Labs Co — Mobile Downloads Sorter (Zero-Upload)</title>
+  <style>
+    :root { --bg:#0b0f17; --card:#131a26; --accent:#22d3ee; --green:#22c55e; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--text); }
+    .wrap { max-width:560px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid #243044; border-radius:14px; padding:18px; margin-bottom:14px; }
+    h1 { font-size:1.25rem; margin:0 0 6px; color:var(--accent); }
+    h2 { font-size:1.05rem; margin:0 0 6px; color:#fff; }
+    p { font-size:0.9rem; color:var(--muted); margin:0 0 12px; line-height:1.45; }
+    button, .btn { width:100%; padding:14px; border:0; border-radius:10px; font-weight:700; font-size:0.98rem; cursor:pointer; background:var(--accent); color:#06121a; display:block; text-align:center; }
+    .btn-sec { background:#1e293b; color:#f1f5f9; border:1px solid #334155; margin-top:8px; }
+    .stat { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+    .pill { background:#0e1420; border:1px solid #223047; border-radius:10px; padding:10px; font-size:0.85rem; }
+    .pill b { display:block; font-size:1.1rem; color:#fff; }
+    pre { background:#090d14; padding:10px; border-radius:8px; font-size:0.78rem; color:#cbd5e1; max-height:180px; overflow:auto; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Mobile Downloads Sorter</h1>
+      <p>100% offline in your browser. Zero uploads, zero logins. Android blocks browsers from modifying the root <b>Downloads</b> folder directly, so pick your files below to download a cleanly sorted ZIP (or pick a subfolder).</p>
+      <input type="file" id="multiPick" multiple style="display:none" />
+      <button id="multiBtn">1. Pick Files from Downloads (Works on All Phones)</button>
+      <button id="pickBtn" class="btn-sec">Or Pick a Subfolder Directly (Desktop / Android Subfolder)</button>
+      <div class="stat" id="stats" style="display:none">
+        <div class="pill">Documents<b id="cDoc">0</b></div>
+        <div class="pill">Images<b id="cImg">0</b></div>
+        <div class="pill">Audio / Video<b id="cMed">0</b></div>
+        <div class="pill">0-Byte / Temp Junk<b id="cJunk">0</b></div>
+      </div>
+    </div>
+    <div class="card" id="actionCard" style="display:none">
+      <button id="sortBtn">2. Build Clean Sorted ZIP</button>
+      <pre id="log"></pre>
+    </div>
+  </div>
+  <script>
+    var docExt = new Set(['pdf','doc','docx','txt','csv','xlsx','xls','ppt','pptx']);
+    var imgExt = new Set(['jpg','jpeg','png','gif','webp','heic','svg']);
+    var medExt = new Set(['mp3','wav','m4a','mp4','mov','mkv']);
+    var junkExt = new Set(['tmp','bak','crdownload','part']);
+    var rootHandle = null, dirPlan = [], filePlan = [];
+
+    var logEl = document.getElementById('log');
+    function log(m){ logEl.textContent += m + '\n'; }
+
+    function classify(name, size) {
+      var ext = (name.split('.').pop() || '').toLowerCase();
+      if (size === 0 || junkExt.has(ext)) return ['_Review_Junk', 'junk'];
+      if (docExt.has(ext)) return ['Sorted_Documents', 'doc'];
+      if (imgExt.has(ext)) return ['Sorted_Images', 'img'];
+      if (medExt.has(ext)) return ['Sorted_Media', 'med'];
+      return ['Sorted_Other', 'other'];
+    }
+
+    function showCounts(counts, totalLabel) {
+      document.getElementById('cDoc').textContent = counts.doc;
+      document.getElementById('cImg').textContent = counts.img;
+      document.getElementById('cMed').textContent = counts.med;
+      document.getElementById('cJunk').textContent = counts.junk;
+      document.getElementById('stats').style.display = 'grid';
+      document.getElementById('actionCard').style.display = 'block';
+      logEl.textContent = totalLabel + '\n';
+    }
+
+    document.getElementById('multiBtn').onclick = function(){ document.getElementById('multiPick').click(); };
+    document.getElementById('multiPick').onchange = function(e){
+      var files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      rootHandle = null; dirPlan = []; filePlan = [];
+      var counts = { doc:0, img:0, med:0, junk:0, other:0 };
+      files.forEach(function(f){
+        var res = classify(f.name, f.size);
+        counts[res[1]]++;
+        filePlan.push({ file: f, path: res[0] + '/' + f.name });
+      });
+      document.getElementById('sortBtn').textContent = '2. Download Clean Sorted ZIP (' + filePlan.length + ' files)';
+      showCounts(counts, 'Ready to package ' + filePlan.length + ' files into clean folders.');
+    };
+
+    document.getElementById('pickBtn').onclick = async function(){
+      if (!window.showDirectoryPicker) {
+        alert('Use button 1 ("Pick Files from Downloads") on this browser!');
+        return;
+      }
+      try {
+        rootHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      } catch (err) {
+        alert('Android blocks direct access to the root Downloads folder. Tap button 1 ("Pick Files from Downloads") instead — it works on every phone!');
+        return;
+      }
+      dirPlan = []; filePlan = [];
+      var counts = { doc:0, img:0, med:0, junk:0, other:0 };
+      for await (var entry of rootHandle.entries()) {
+        if (entry[1].kind !== 'file') continue;
+        var f = await entry[1].getFile();
+        var res = classify(entry[0], f.size);
+        counts[res[1]]++;
+        dirPlan.push({ name: entry[0], handle: entry[1], bucket: res[0] });
+      }
+      document.getElementById('sortBtn').textContent = '2. Sort Subfolder In-Place (' + dirPlan.length + ' files)';
+      showCounts(counts, 'Ready to sort ' + dirPlan.length + ' loose files.');
+    };
+
+    // Minimal pure-JS Store ZIP builder (zero external dependencies, 100% offline)
+    function crc32(buf) {
+      var c = -1;
+      for (var i = 0; i < buf.length; i++) {
+        c = (c >>> 8) ^ CRC_TABLE[(c ^ buf[i]) & 0xFF];
+      }
+      return (c ^ -1) >>> 0;
+    }
+    var CRC_TABLE = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c;
+    }
+
+    async function buildZip(items) {
+      var enc = new TextEncoder(), localParts = [], centralParts = [], offset = 0;
+      for (var i = 0; i < items.length; i++) {
+        var nameBytes = enc.encode(items[i].path);
+        var data = new Uint8Array(await items[i].file.arrayBuffer());
+        var crc = crc32(data);
+        var lh = new ArrayBuffer(30 + nameBytes.length);
+        var lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+        localParts.push(new Uint8Array(lh), data);
+
+        var ch = new ArrayBuffer(46 + nameBytes.length);
+        var cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+        centralParts.push(new Uint8Array(ch));
+        offset += 30 + nameBytes.length + data.length;
+      }
+      var cdSize = centralParts.reduce(function(a, b){ return a + b.length; }, 0);
+      var eocd = new ArrayBuffer(22);
+      var ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, items.length, true); ev.setUint16(10, items.length, true);
+      ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+      return new Blob(localParts.concat(centralParts, [new Uint8Array(eocd)]), { type: 'application/zip' });
+    }
+
+    document.getElementById('sortBtn').onclick = async function(){
+      if (filePlan.length) {
+        log('Building Sorted_Downloads.zip locally...');
+        var blob = await buildZip(filePlan);
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Sorted_Downloads.zip';
+        a.click();
+        log('DONE! Open Sorted_Downloads.zip to view your clean folders.');
+        return;
+      }
+      for (var i = 0; i < dirPlan.length; i++) {
+        var item = dirPlan[i];
+        var dir = await rootHandle.getDirectoryHandle(item.bucket, { create: true });
+        if (item.handle.move) {
+          await item.handle.move(dir);
+          log('Moved ' + item.name + ' -> ' + item.bucket + '/');
+        }
+      }
+      log('DONE! All loose downloads organized.');
+    };
+  </script>
+</body>
+</html>
