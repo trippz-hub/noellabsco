@@ -413,19 +413,22 @@
             }
             var em = (emailEl.value || '').trim();
             if (!em || em.indexOf('@') === -1) {
-              e.preventDefault();
-              alert('Enter your delivery email first so we know where to send your files.');
-              emailEl.focus();
-              return;
+              em = (window.prompt('Enter your email address so we can send your files:', em) || '').trim();
+              if (!em || em.indexOf('@') === -1) {
+                e.preventDefault();
+                emailEl.focus();
+                return;
+              }
+              emailEl.value = em;
             }
             var note = 'Order: ' + currentState.names.join(', ') + ' | Email: ' + em + (currentState.code ? ' | Code: ' + currentState.code : '');
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(note).catch(function(){});
             }
-            fetch('https://hook.trippz.ca/free-lead', {
+            fetch('https://hook.trippz.ca/paypal-order', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: em, source: 'paypal_cart', items: currentState.names, total: currentState.total, note: note })
+              body: JSON.stringify({ email: em, items: currentState.names, total: currentState.total, code: currentState.code })
             }).catch(function(){});
           });
           boxes.forEach(function(b){ b.addEventListener('change', update); });
