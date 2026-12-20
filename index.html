@@ -347,12 +347,19 @@
       <div class="card" style="margin-top:16px;">
         <div id="cart-nudge" style="display:none;color:#f59e0b;font-weight:700;margin-bottom:8px;">Tip: 3+ singles is $21+ — a $19 Bundle gives you 5 tools for less!</div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
-          <input type="text" id="promo-code" placeholder="Enter promo code" style="padding:9px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.9rem;min-width:250px;" />
+          <input type="text" id="promo-code" placeholder="Enter promo code" style="padding:9px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.9rem;min-width:220px;" />
+          <input type="email" id="cart-email" placeholder="Your delivery email (for PayPal orders)" style="padding:9px 12px;border-radius:8px;border:1px solid #232a35;background:#0b0d10;color:#eef2f6;font-size:0.9rem;min-width:250px;" />
           <span id="promo-msg" style="font-size:0.85rem;color:#9aa6b8;"><a href="#share" style="color:#f59e0b;">Share to unlock 10% off</a> or <a href="/reviews.html" style="color:#38bdf8;">Earn More Discounts →</a></span>
         </div>
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-          <div><strong>Total: $<span id="cart-total">0</span></strong> <span id="cart-summary" style="color:#9aa6b8;font-size:0.9rem;">(select items above)</span></div>
-          <a id="cart-pay" class="btn btn-primary" href="https://paypal.me/noellabsco" target="_blank">Checkout via PayPal ($0)</a>
+          <div>
+            <strong>Total: $<span id="cart-total">0</span></strong> <span id="cart-summary" style="color:#9aa6b8;font-size:0.9rem;">(select items above)</span>
+            <div style="font-size:0.8rem;color:#9aa6b8;margin-top:4px;">For instant automatic download (PayPal &amp; Card), use <strong>Gumroad</strong>. PayPal.me orders are emailed manually within 12h.</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn btn-primary" href="https://noellabsco.gumroad.com" target="_blank">Instant Auto-Delivery (Gumroad)</a>
+            <a id="cart-pay" class="btn btn-secondary" href="https://paypal.me/noellabsco" target="_blank">PayPal.me ($0) — Manual Email</a>
+          </div>
         </div>
       </div>
       <script>
@@ -361,10 +368,12 @@
           var totalEl = document.getElementById('cart-total');
           var sumEl = document.getElementById('cart-summary');
           var payEl = document.getElementById('cart-pay');
+          var emailEl = document.getElementById('cart-email');
           var nudgeEl = document.getElementById('cart-nudge');
           var promoEl = document.getElementById('promo-code');
           var promoMsgEl = document.getElementById('promo-msg');
           var validCodes = { 'SHARE10': 0.10, 'FEEDBACK10': 0.10 };
+          var currentState = { total: 0, names: [], code: '' };
           function update(){
             var total = 0, singles = 0, names = [];
             boxes.forEach(function(b){
@@ -378,6 +387,7 @@
             var code = (promoEl.value || '').trim().toUpperCase();
             var disc = validCodes[code] || 0;
             var finalTotal = disc > 0 ? +(total * (1 - disc)).toFixed(2) : total;
+            currentState = { total: finalTotal, names: names, code: disc > 0 ? code : '' };
             if (code && disc > 0) {
               promoMsgEl.textContent = 'Applied ' + code + ' (10% off!)';
               promoMsgEl.style.color = '#22c55e';
@@ -390,11 +400,34 @@
             }
             totalEl.textContent = finalTotal;
             var codeNote = disc > 0 ? (' | Code: ' + code) : '';
-            sumEl.textContent = names.length ? '(' + names.join(', ') + codeNote + ' — paste in PayPal note + your email)' : '(select items above)';
+            sumEl.textContent = names.length ? '(' + names.join(', ') + codeNote + ')' : '(select items above)';
             nudgeEl.style.display = (singles >= 3) ? 'block' : 'none';
-            payEl.textContent = 'Checkout via PayPal ($' + finalTotal + ')';
+            payEl.textContent = 'PayPal.me ($' + finalTotal + ') — Manual Email';
             payEl.href = finalTotal > 0 ? ('https://paypal.me/noellabsco/' + finalTotal) : 'https://paypal.me/noellabsco';
           }
+          payEl.addEventListener('click', function(e){
+            if (!currentState.names.length) {
+              e.preventDefault();
+              alert('Select at least 1 tool above first.');
+              return;
+            }
+            var em = (emailEl.value || '').trim();
+            if (!em || em.indexOf('@') === -1) {
+              e.preventDefault();
+              alert('Enter your delivery email first so we know where to send your files.');
+              emailEl.focus();
+              return;
+            }
+            var note = 'Order: ' + currentState.names.join(', ') + ' | Email: ' + em + (currentState.code ? ' | Code: ' + currentState.code : '');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(note).catch(function(){});
+            }
+            fetch('https://hook.trippz.ca/free-lead', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: em, source: 'paypal_cart', items: currentState.names, total: currentState.total, note: note })
+            }).catch(function(){});
+          });
           boxes.forEach(function(b){ b.addEventListener('change', update); });
           promoEl.addEventListener('input', update);
         })();
